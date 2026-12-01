@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUPPLEMENT_CASES = {
     "plan-0.1": 2,
     "plan-0.2": 2,
-    "frontend-0.1": 15,
+    "frontend-0.1": 16,
     "frontend-0.2": 14,
     "frontend-0.3": 14,
     "binding-0.1": 1,

@@ -98,7 +98,7 @@ normative [Conformance Supplement 0.6](../docs/conformance-supplement-0.6.md).
 They apply to implementation claims that pin `v0.6.0` or later, in addition
 to the published manifest `<base>.json`, which stays byte-identical.
 
-- `spss-syntax-frontend-0.1-supplement-1.json` (15 cases),
+- `spss-syntax-frontend-0.1-supplement-1.json` (16 cases),
   `spss-syntax-frontend-0.2-supplement-1.json` (14) and
   `spss-syntax-frontend-0.3-supplement-1.json` (14);
 - `transformation-plan-0.1-supplement-1.json` (2) and

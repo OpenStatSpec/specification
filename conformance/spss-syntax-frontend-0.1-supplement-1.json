@@ -127,6 +127,27 @@
       "expected_error": "spss_syntax_error"
     },
     {
+      "id": "reject-trailing-comment-without-period",
+      "rulings": [
+        "6"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0).\n* note without its period"
+      },
+      "expected_source_hash": "1c24dc99edec8f35f8f812ff3987e144e4c69d68bac2231d60a7a2ef3f9b3538",
+      "expected_error": "spss_syntax_error"
+    },
+    {
       "id": "inner-period-in-names",
       "rulings": [
         "7"

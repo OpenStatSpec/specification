@@ -26,7 +26,7 @@ no case of another manifest.
 
 | Profile | Published manifest | Supplement manifest | Cases |
 | --- | --- | --- | --- |
-| SPSS Syntax Frontend 0.1 | `spss-syntax-frontend-0.1.json` | `spss-syntax-frontend-0.1-supplement-1.json` | 15 |
+| SPSS Syntax Frontend 0.1 | `spss-syntax-frontend-0.1.json` | `spss-syntax-frontend-0.1-supplement-1.json` | 16 |
 | SPSS Syntax Frontend 0.2 | `spss-syntax-frontend-0.2.json` | `spss-syntax-frontend-0.2-supplement-1.json` | 14 |
 | SPSS Syntax Frontend 0.3 | `spss-syntax-frontend-0.3.json` | `spss-syntax-frontend-0.3-supplement-1.json` | 14 |
 | Transformation Plan 0.1 | `transformation-plan-0.1.json` | `transformation-plan-0.1-supplement-1.json` | 2 |
@@ -67,7 +67,10 @@ A `*` comment and a `COMMENT` command end at the first period that is followed
 by whitespace or by the end of the input. Any other period inside them is
 comment text. Under Frontend 0.1 and 0.2 a recognized comment still returns
 `unsupported_spss_command`, as those profiles state; this rule fixes where
-the comment ends.
+the comment ends. The termination rule is checked first: text after the last
+terminated command that has no terminating period fails with
+`spss_syntax_error` under every profile, even when it is a comment or an
+unsupported command.
 
 ### Names
 
@@ -77,6 +80,11 @@ name never ends with a period, so a period after the last name character
 terminates the command. This supplement does not change which characters may
 begin a name. Whether a combining mark is a name character is
 implementation-defined.
+
+Informative note: because a period followed by a name character stays inside
+the name, text such as `F8.2` or `x.RECODE` is one name token to a lexer.
+Implementations recognize a format where the grammar expects a format, not by
+lexing it differently.
 
 `AND`, `OR`, `NOT`, `TO`, `EQ`, `NE`, `LT`, `LE`, `GT`, `GE`, `BY`, `ALL` and
 `WITH`, in any ASCII letter case, are reserved words. A reserved word is never
@@ -221,7 +229,7 @@ declares no value.
 
 | Column | Values |
 | --- | --- |
-| `variable.measurement_level` | `nominal`, `ordinal`, `scale`; `unknown` is equivalent to NULL and a writer SHOULD write NULL |
+| `variable.measurement_level` | `nominal`, `ordinal`, `scale`, `unknown`; for a source that declares no known level a writer MAY write `unknown` or NULL, and readers treat the two as equal |
 | `variable.variable_role` | `input`, `target`, `both`, `none`, `partition`, `split` |
 | `variable.display_alignment` | `left`, `right`, `center` |
 | `multiple_response_set.category_label_behavior` | `variable_labels`, `counted_values` |
