@@ -15,6 +15,22 @@ open-source statistics package written in Rust. Its crate
 bounded OpenStatSpec driver with its own lexer and parser. Statscraft's own
 statistics engine does not run on OpenStatSpec plans.
 
+## Current evidence (v0.6.0)
+
+| Item | Value |
+| --- | --- |
+| Statscraft commit | [`b434383de997afe31335ab0a18dbd9dd24ddb750`](https://github.com/statscrafthq/statscraft/commit/b434383de997afe31335ab0a18dbd9dd24ddb750) on `main` |
+| Specification pin | `d76121ec343cf9614fb8ad2f8cc50f72ee29966e` (`v0.6.0`), read from `crates/openstatspec/spec-commit`; the capability declaration names the same commit and release |
+| Runs | CI [46677048525](https://github.com/statscrafthq/statscraft/actions/runs/46677048525) and server tests [46680526941](https://github.com/statscrafthq/statscraft/actions/runs/46680526941), both successful |
+| Supplement | all seven Conformance Supplement 0.6 manifests pass, including every Frontend 0.1 case (Statscraft claims the Frontend 0.1 contract); the SAV and in-place supplements also run in the PostgreSQL, MySQL, MariaDB and Dolt runners |
+| Release status | development commit on `main`; Statscraft releases are cut often, and a release claim names the first release that contains this commit |
+
+Aligning with the supplement fixed two Statscraft defects found by its cases: a
+LOWEST missing-range endpoint was stored as a number, and an all-SYSMIS create
+target failed on PostgreSQL because its system-missing values were untyped.
+
+## Earlier evidence (v0.5.1)
+
 | Item | Value |
 | --- | --- |
 | Statscraft commit | [`14c8fd577271ebf2dd61eff84423bfa33135cbcd`](https://github.com/statscrafthq/statscraft/commit/14c8fd577271ebf2dd61eff84423bfa33135cbcd) on `main` |
