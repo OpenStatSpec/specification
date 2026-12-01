@@ -9,8 +9,10 @@ This is a working to-do list for OpenStatSpec. Items below describe intended wor
   supplement manifests settle the implementation differences of issue #27,
   and Dolt may refuse negative zero as a declared policy. Published
   manifests and schemas are unchanged, so earlier pins remain valid. Python
-  `0.10.0`, PHP `0.9.0` and the next Statscraft minor release are planned to
-  pin `v0.6.0`; the companion package goes to `0.2.0`.
+  `0.10.0` (PyPI) and PHP `0.9.0` (Packagist) are published and pin `v0.6.0`;
+  Statscraft `main` pins it and passes every supplement case, including its
+  database service matrix. The companion package `0.2.0` awaits its
+  `package-v0.2.0` publication.
 - Specification `v0.5.1` is a documentation patch over `v0.5.0`: informative
   notes where the published implementations agree, and release bookkeeping.
   No contract or artifact changed, so `v0.5.0` pins remain valid. Open
