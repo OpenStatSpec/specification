@@ -950,6 +950,8 @@ def validate_dolt_declaration(
         require(set(case_ids) == set(expected_cases), f"{context} case IDs are incomplete.")
         for case in case_group:
             expected_measurement, expected_unit, expected_result = expected_cases[case["id"]]
+            # A tuple lists the results a declaration may select for this case.
+            allowed_results = expected_result if isinstance(expected_result, tuple) else (expected_result,)
             if concrete_declaration:
                 expected_unit = {
                     "declared_identifier_unit": records_by_dimension["identifier"]["effective"]["unit"],
@@ -957,7 +959,8 @@ def validate_dolt_declaration(
                     "declared_structural_row_unit": records_by_dimension["structural_row"]["effective"]["unit"],
                 }.get(expected_unit, expected_unit)
             require(
-                (case["measurement"], case["unit"], case["expected"]) == (expected_measurement, expected_unit, expected_result),
+                (case["measurement"], case["unit"]) == (expected_measurement, expected_unit)
+                and case["expected"] in allowed_results,
                 f"{context}.{case['id']} expected result, concrete unit, or measurement is incorrect.",
             )
             exact_versions = validate_exact_versions(
@@ -1038,7 +1041,8 @@ def validate_dolt_declaration(
         boundary["double_cases"],
         {
             "positive_zero": ("ieee_754_binary64", "64_bit_pattern", "accept_bit_exact_round_trip"),
-            "negative_zero": ("ieee_754_binary64", "64_bit_pattern", "accept_bit_exact_round_trip"),
+            # Conformance Supplement 0.6: the server returns +0 for -0, so a declared refusal is allowed.
+            "negative_zero": ("ieee_754_binary64", "64_bit_pattern", ("accept_bit_exact_round_trip", "reject_before_mutation")),
             "minimum_positive_subnormal": ("ieee_754_binary64", "64_bit_pattern", "accept_bit_exact_round_trip"),
             "maximum_subnormal": ("ieee_754_binary64", "64_bit_pattern", "accept_bit_exact_round_trip"),
             "minimum_normal": ("ieee_754_binary64", "64_bit_pattern", "accept_bit_exact_round_trip"),
