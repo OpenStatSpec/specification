@@ -12,6 +12,7 @@ from openstatspec_specification.artifacts import ArtifactValidationError
 from openstatspec_specification.artifacts import canonical_json_bytes
 from openstatspec_specification.artifacts import validate_release_metadata
 from openstatspec_specification.artifacts import validate_contract_artifacts
+from openstatspec_specification.artifacts import validate_published_artifacts
 from openstatspec_specification.artifacts import source_hash
 
 
@@ -270,3 +271,19 @@ def test_superseded_replacement_must_keep_request_identity(tmp_path: Path) -> No
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ArtifactValidationError, match="superseded case request mismatch"):
         validate_contract_artifacts(root)
+
+
+def test_published_artifacts_are_unchanged() -> None:
+    validate_published_artifacts(ROOT)
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["conformance/spss-syntax-frontend-0.3.json", "transformation/plan-0.1.schema.json", "sql/schema-outline.sql"],
+)
+def test_changed_published_artifact_fails_closed(tmp_path: Path, relative: str) -> None:
+    root = copied_artifacts(tmp_path)
+    path = root / relative
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ArtifactValidationError, match="published artifact changed"):
+        validate_published_artifacts(root)

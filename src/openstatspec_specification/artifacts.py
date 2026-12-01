@@ -34,6 +34,24 @@ V030_PROFILE_DOCUMENTS = (
     "docs/transformation-plan-sql-binding-0.2.md",
 )
 FRONTEND_03_PROFILE_DOCUMENT = "docs/spss-syntax-frontend-profile-0.3.md"
+# Published manifests and schemas stay byte-identical; later rulings go to supplements.
+PUBLISHED_ARTIFACT_SHA256 = {
+    "conformance/in-place-transformation-0.1.json": "18efa223da1901b10265862e9a2e828b8ac73fb9aaa1d497e2d0eed8fcdeaa2f",
+    "conformance/in-place-transformation-0.2.json": "80f747e1b036f1070fdadd4a7539f3aa013134210c88e92465445e1d3b61d67e",
+    "conformance/spss-sav-zsav-1.0.json": "4e504b0fcdfa48d22ae7b03a317ee122aac506561da8ccfddde6a2b5e7d43da2",
+    "conformance/spss-syntax-frontend-0.1.json": "2b122cc7c17bca2d3ebb429e608b869880e878f8cd72dd0526ad7c629d05cb03",
+    "conformance/spss-syntax-frontend-0.2.json": "ae25501cee13636d6bf668b29309ce0344518676714f237a4a52a04613d91ba3",
+    "conformance/spss-syntax-frontend-0.3.json": "295d12cb786ea5dcb0ba761136b0a9b6ad2533748f2cf071ea69c8612b113c98",
+    "conformance/sql-transformation-workflow-0.1.json": "662e45c82000599e43597aedfd1340cd20b823c97dfa7df2fd6c272c6e343c99",
+    "conformance/transformation-plan-0.1.json": "7625ffcb18b809269de25e58475efd260859167803f11551467a7c40736593cf",
+    "conformance/transformation-plan-0.2.json": "fa278e33d4bebc0da127b57b19917dc922a769d0e2738079ee3e6a90603636a5",
+    "transformation/plan-0.1.schema.json": "9d93de41ba3d9ca1877976c194f68a045e3b75f45c46cad11ac6d63a076b04d2",
+    "transformation/plan-0.2.schema.json": "953da8b1302e3b4299514c73afed56a4bb074cfedddcdac70ae697762a038394",
+    "transformation/spss-syntax-frontend-0.1.schema.json": "d80ed76293b2f0f4d916a91741377416e7b8b4df025b5dfb2fb58cfadf9b1081",
+    "transformation/spss-syntax-frontend-0.2.schema.json": "eb0c4092b384dedbc2c0f47a604f0a112354c157b14fb18cd10033b6102b2a26",
+    "transformation/spss-syntax-frontend-0.3.schema.json": "57e8285311d39c9e6958cdd00a9cfd815e02a36cf30bafaaa28d4cef52983f20",
+    "sql/schema-outline.sql": "22715708b47e1b4f9bd659e5ac89c45b9cdabdf1576cd823f4ddbeaf43f36aff",
+}
 
 
 class ArtifactValidationError(ValueError):
@@ -129,6 +147,24 @@ def _load_text(root: Path, relative: str) -> str:
         raise ArtifactValidationError(
             f"artifact cannot be decoded: {relative} ({type(error).__name__})"
         ) from None
+
+
+def validate_published_artifacts(root: Path) -> None:
+    """Fail when a published manifest, schema or the schema outline changed."""
+    for relative, expected in PUBLISHED_ARTIFACT_SHA256.items():
+        candidate = _safe_candidate(root, relative)
+        try:
+            _require(candidate.is_file(), f"artifact is missing: {relative}")
+            # Hash the LF form so a CRLF checkout (core.autocrlf) verifies the same bytes.
+            content = candidate.read_bytes().replace(b"\r\n", b"\n")
+        except OSError as error:
+            raise ArtifactValidationError(
+                f"artifact cannot be read: {relative} ({type(error).__name__})"
+            ) from None
+        _require(
+            _sha256(content) == expected,
+            f"{relative}: published artifact changed; publish later rulings in a supplement",
+        )
 
 
 def _require_file(root: Path, relative: str) -> None:
