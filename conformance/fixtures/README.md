@@ -21,3 +21,16 @@ SAV file.
 
 The preflight fixture is profile-specific: the conformance runner must generate
 it with one more variable than the target profile permits.
+
+The supplement manifest `../spss-sav-zsav-1.0-supplement-1.json` names two more
+fixtures that are not committed. The runner generates each with any SAV writer
+that keeps the exact binary64 bits, as one numeric variable `value` (format
+`F8.2`) and three cases in this order:
+
+- `negative-zero.sav`: bits `0000000000000000` (positive zero),
+  `8000000000000000` (negative zero) and `3ff0000000000000` (1).
+- `nan.sav`: bits `3ff0000000000000` (1), `7ff8000000000000` (a quiet NaN)
+  and `4000000000000000` (2).
+
+The expected outcomes are those of the special numeric value rules in
+[`../../docs/conformance-supplement-0.6.md`](../../docs/conformance-supplement-0.6.md).

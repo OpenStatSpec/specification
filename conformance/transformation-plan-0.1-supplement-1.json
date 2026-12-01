@@ -1,0 +1,92 @@
+{
+  "manifest_version": "0.1",
+  "profile": "OpenStatSpec Transformation Plan 0.1 conformance supplement 1",
+  "contract": "openstatspec-transformation-plan-v0.1",
+  "schema": "../transformation/plan-0.1.schema.json",
+  "supplement_to": "transformation-plan-0.1.json",
+  "supplement_document": "../docs/conformance-supplement-0.6.md",
+  "cases": [
+    {
+      "id": "reject-replace-target-not-source",
+      "rulings": [
+        "17"
+      ],
+      "plan": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "q1",
+            "target": "q2",
+            "target_mode": "replace",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "0000000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "copy"
+            }
+          }
+        ]
+      },
+      "expected_plan_hash": null,
+      "expected_error": "target_already_exists"
+    },
+    {
+      "id": "create-target-with-only-system-missing-results",
+      "rulings": [
+        "18"
+      ],
+      "plan": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "q1",
+            "target": "r",
+            "target_mode": "create",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "system_missing"
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "system_missing"
+            }
+          }
+        ]
+      },
+      "expected_plan_hash": "32c2911658c3a624072ee44101c926647de7af7ea4e4707098489de49b9918c0",
+      "expected_error": null
+    }
+  ]
+}

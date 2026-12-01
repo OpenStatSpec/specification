@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Mapping
 
@@ -23,6 +23,44 @@ FRONTEND_MANIFESTS = {
 BINDING_MANIFESTS = {
     "0.1": "conformance/in-place-transformation-0.1.json",
     "0.2": "conformance/in-place-transformation-0.2.json",
+}
+SUPPLEMENT_DOCUMENT = "docs/conformance-supplement-0.6.md"
+PLAN_SUPPLEMENTS = {
+    "0.1": "conformance/transformation-plan-0.1-supplement-1.json",
+    "0.2": "conformance/transformation-plan-0.2-supplement-1.json",
+}
+FRONTEND_SUPPLEMENTS = {
+    "0.1": "conformance/spss-syntax-frontend-0.1-supplement-1.json",
+    "0.2": "conformance/spss-syntax-frontend-0.2-supplement-1.json",
+    "0.3": "conformance/spss-syntax-frontend-0.3-supplement-1.json",
+}
+BINDING_SUPPLEMENTS = {"0.1": "conformance/in-place-transformation-0.1-supplement-1.json"}
+SAV_MANIFEST = "conformance/spss-sav-zsav-1.0.json"
+SAV_SUPPLEMENT = "conformance/spss-sav-zsav-1.0-supplement-1.json"
+# Every ruling of the v0.6.0 decision record that a supplement case covers.
+SUPPLEMENT_RULINGS = frozenset({
+    "4", "5", "6", "7", "0.1-boundary", "8", "9", "11", "13", "14", "16", "17", "18",
+    "20", "21", "23", "25", "recode-diagnostics", "lowest-highest-endpoints",
+    "arithmetic-in-if", "abbreviations",
+})
+RUNNER_GENERATED_SAV_FIXTURES = frozenset({"fixtures/negative-zero.sav", "fixtures/nan.sav"})
+SAV_SUPPLEMENT_CATALOG_KEYS = {
+    "dataset_spec_version": "dataset",
+    "catalog_schema_version": "catalog_identity",
+    "measurement_level_vocabulary": "variables",
+    "variable_role_vocabulary": "variables",
+    "display_alignment_vocabulary": "variables",
+    "category_label_behavior_vocabulary": "multiple_response_sets",
+    "label_source_vocabulary": "multiple_response_sets",
+    "attribute_export_order": "dataset_attribute_export_order",
+    "lowest_highest_null_endpoints": "missing_rules",
+}
+CATALOG_VOCABULARIES = {
+    "measurement_level": {"nominal", "ordinal", "scale"},
+    "variable_role": {"input", "target", "both", "none", "partition", "split"},
+    "display_alignment": {"left", "right", "center"},
+    "category_label_behavior": {"variable_labels", "counted_values"},
+    "label_source": {"set_label", "variable_label"},
 }
 V030_COMMIT = "cd8f198c68b849eb8ed018a894670a0904c2181d"
 V040_RELEASE = "v0.4.0"
@@ -64,6 +102,7 @@ class ArtifactInventory:
     frontend_declared_cases: Mapping[str, int]
     frontend_effective_cases: Mapping[str, int]
     binding_cases: Mapping[str, int]
+    supplement_cases: Mapping[str, int] = field(default_factory=dict)
 
 
 def canonical_json_bytes(value: object) -> bytes:
@@ -267,11 +306,12 @@ def _validate_plan_manifests(
     root: Path,
     manifests: Mapping[str, Mapping[str, object]],
     schema_map: dict[str, Mapping[str, object]],
+    paths: Mapping[str, str] = PLAN_MANIFESTS,
 ) -> Mapping[str, Mapping[str, object]]:
     """Return version -> case-id -> successful canonical plan case."""
     successful: dict[str, Mapping[str, object]] = {}
     for version, manifest in manifests.items():
-        manifest_relative = PLAN_MANIFESTS[version]
+        manifest_relative = paths[version]
         schema_reference = manifest.get("schema")
         _require(
             isinstance(schema_reference, str),
@@ -664,9 +704,10 @@ def _validate_binding_manifests(
     plan_cases: Mapping[str, Mapping[str, object]],
     frontend_plans: Mapping[str, Mapping[str, Mapping[str, object]]],
     frontend_manifests: Mapping[str, Mapping[str, object]],
+    paths: Mapping[str, str] = BINDING_MANIFESTS,
 ) -> None:
     for version, manifest in manifests.items():
-        manifest_relative = BINDING_MANIFESTS[version]
+        manifest_relative = paths[version]
         cases = manifest.get("cases")
         _require(isinstance(cases, list), f"{manifest_relative}: cases must be a list")
         for index, case in enumerate(cases):
@@ -756,6 +797,241 @@ def _validate_binding_manifests(
 
 def _require_exact_field(value: object, expected: object, context: str) -> None:
     _require(value == expected, f"{context}: has an unexpected value")
+
+
+def _lowercase_name(name: str) -> str:
+    # Per-code-point mapping; str.lower() on a whole string would apply Final_Sigma.
+    return "".join(character.lower() for character in name)
+
+
+def _request_semantically_invalid(request: Mapping[str, object]) -> bool:
+    """A schema-valid request the supplement still refuses with request_schema_invalid."""
+    variables = request["input_schema"]["variables"]
+    names = [_lowercase_name(variable["name"]) for variable in variables]
+    return len(names) != len(set(names)) or any(
+        variable["storage_kind"] == "string"
+        and any(label["value"]["type"] == "binary64" for label in variable.get("value_labels", []))
+        for variable in variables
+    )
+
+
+def _load_supplement(
+    root: Path,
+    relative: str,
+    version: str,
+    contract: str | None,
+    base_relative: str,
+) -> dict[str, object]:
+    value = _load_json(root, relative)
+    _require(isinstance(value, dict), f"{relative}: manifest must be an object")
+    _require(value.get("manifest_version") == version, f"{relative}: manifest_version must be {version}")
+    _require(value.get("contract") == contract, f"{relative}: contract must be {contract}")
+    _require(
+        value.get("supplement_to") == PurePosixPath(base_relative).name,
+        f"{relative}: supplement_to must name {base_relative}",
+    )
+    document = value.get("supplement_document")
+    _require(
+        isinstance(document, str)
+        and _resolve_manifest_reference(relative, document) == SUPPLEMENT_DOCUMENT,
+        f"{relative}: supplement_document must name {SUPPLEMENT_DOCUMENT}",
+    )
+    _require_file(root, SUPPLEMENT_DOCUMENT)
+    _require("inherited_manifests" not in value, f"{relative}: a supplement inherits no cases")
+    return value
+
+
+def _case_rulings(case: Mapping[str, object], context: str) -> set[str]:
+    rulings = case.get("rulings")
+    _require(
+        isinstance(rulings, list)
+        and bool(rulings)
+        and len(rulings) == len(set(rulings))
+        and all(ruling in SUPPLEMENT_RULINGS for ruling in rulings),
+        f"{context}: rulings must be a non-empty list of known supplement rulings",
+    )
+    return set(rulings)
+
+
+def _validate_frontend_supplement(
+    root: Path,
+    version: str,
+    manifest: Mapping[str, object],
+    base_manifest: Mapping[str, object],
+    schema_map: dict[str, Mapping[str, object]],
+) -> set[str]:
+    relative = FRONTEND_SUPPLEMENTS[version]
+    for key in ("request_schema", "plan_contract", "plan_schema", "plan_contracts", "plan_schemas"):
+        _require_exact_field(manifest.get(key), base_manifest.get(key), f"{relative}: {key}")
+    request_schema = _schema(
+        root, _resolve_manifest_reference(relative, manifest["request_schema"]), schema_map
+    )
+    plan_schemas = _frontend_plan_schemas(root, version, manifest, schema_map)
+    plan_fields = ("expected_plan", "expected_plan_0_1")
+    rulings: set[str] = set()
+    for index, case in enumerate(manifest["cases"]):
+        context = f"{relative}.cases[{index}]"
+        rulings |= _case_rulings(case, context)
+        expected_error = _expected_error(case, context)
+        request = case.get("request")
+        _require(isinstance(request, dict), f"{context}.request: must be an object")
+        source_text = request.get("source_text")
+        _require(
+            isinstance(source_text, str) and case.get("expected_source_hash") == source_hash(source_text),
+            f"{context}: source hash mismatch",
+        )
+        if not _schema_is_valid(request, request_schema):
+            _require(
+                expected_error == "request_schema_invalid",
+                f"{context}.request: schema-invalid request must expect request_schema_invalid",
+            )
+        elif expected_error == "request_schema_invalid":
+            _require(
+                _request_semantically_invalid(request),
+                f"{context}: request_schema_invalid needs a schema-invalid request, "
+                "duplicate names or a numeric label on a string variable",
+            )
+        for field in ("expected_plan_case", "expected_plan_case_0_1"):
+            _require(field not in case, f"{context}: a supplement case must not reference {field}")
+        if expected_error is not None:
+            for field in (*plan_fields, "expected_plan_contract", "expected_plan_hash"):
+                _require(field not in case, f"{context}: failing case must omit {field}")
+            continue
+        present = [field for field in plan_fields if field in case]
+        _require(len(present) == 1, f"{context}: successful case must declare exactly one inline plan")
+        plan = case[present[0]]
+        _require(isinstance(plan, dict), f"{context}.{present[0]}: must be an object")
+        contract = plan.get("contract")
+        _require(
+            isinstance(contract, str) and contract in plan_schemas,
+            f"{context}: unsupported expected plan contract",
+        )
+        _require(
+            present[0] == "expected_plan" or contract == "openstatspec-transformation-plan-v0.1",
+            f"{context}: expected_plan_0_1 must hold a Plan 0.1 object",
+        )
+        try:
+            Draft202012Validator(plan_schemas[contract]).validate(plan)
+        except ValidationError as error:
+            raise ArtifactValidationError(
+                f"{context}: expected plan schema validation failed: {error.message}"
+            ) from None
+        _require(
+            case.get("expected_plan_contract", contract) == contract,
+            f"{context}: expected_plan_contract does not match plan",
+        )
+        _require(
+            case.get("expected_plan_hash") == _sha256(canonical_json_bytes(plan)),
+            f"{context}: plan hash mismatch",
+        )
+    return rulings
+
+
+def _validate_sav_supplement(root: Path) -> tuple[int, set[str]]:
+    manifest = _load_supplement(root, SAV_SUPPLEMENT, "1.0", None, SAV_MANIFEST)
+    fixtures = manifest.get("fixtures")
+    _require(isinstance(fixtures, list) and bool(fixtures), f"{SAV_SUPPLEMENT}: fixtures must be a non-empty list")
+    readme = _load_text(root, "conformance/fixtures/README.md")
+    seen: set[str] = set()
+    rulings: set[str] = set()
+    for index, fixture in enumerate(fixtures):
+        context = f"{SAV_SUPPLEMENT}.fixtures[{index}]"
+        _require(isinstance(fixture, dict), f"{context}: must be an object")
+        identifier = fixture.get("id")
+        _require(
+            isinstance(identifier, str) and bool(identifier) and identifier not in seen,
+            f"{context}: id must be a unique non-empty string",
+        )
+        seen.add(identifier)
+        rulings |= _case_rulings(fixture, context)
+        for key, allowed in (("directions", {"import", "export", "semantic_round_trip"}), ("expects", None)):
+            values = fixture.get(key)
+            _require(
+                isinstance(values, list)
+                and bool(values)
+                and len(values) == len(set(values))
+                and all(isinstance(value, str) and value and (allowed is None or value in allowed) for value in values),
+                f"{context}: {key} must be a non-empty list of unique known strings",
+            )
+        source = fixture.get("source")
+        _require(isinstance(source, str), f"{context}: source must be a string")
+        resolved = _resolve_manifest_reference(SAV_SUPPLEMENT, source)
+        if source in RUNNER_GENERATED_SAV_FIXTURES:
+            _require(
+                not _safe_candidate(root, resolved).exists(),
+                f"{context}: a runner-generated fixture must not be committed",
+            )
+            _require(PurePosixPath(source).name in readme, f"{context}: fixtures/README.md must describe {source}")
+        else:
+            _require_file(root, resolved)
+        catalog = fixture.get("expected_catalog", {})
+        _require(isinstance(catalog, dict), f"{context}.expected_catalog: must be an object")
+        for expectation in fixture["expects"]:
+            key = SAV_SUPPLEMENT_CATALOG_KEYS.get(expectation)
+            _require(key is None or key in catalog, f"{context}: {expectation} requires expected_catalog.{key}")
+        for entry in (*catalog.get("variables", []), *catalog.get("multiple_response_sets", [])):
+            for column, allowed in CATALOG_VOCABULARIES.items():
+                _require(
+                    column not in entry or entry[column] in allowed,
+                    f"{context}: {column} value is outside its vocabulary",
+                )
+    return len(fixtures), rulings
+
+
+def _validate_supplements(
+    root: Path,
+    frontend_manifests: Mapping[str, Mapping[str, object]],
+    schema_map: dict[str, Mapping[str, object]],
+) -> Mapping[str, int]:
+    counts: dict[str, int] = {}
+    rulings: set[str] = set()
+
+    plan_supplements = {
+        version: _load_supplement(
+            root, relative, version, f"openstatspec-transformation-plan-v{version}", PLAN_MANIFESTS[version]
+        )
+        for version, relative in PLAN_SUPPLEMENTS.items()
+    }
+    for version, manifest in plan_supplements.items():
+        _require_unique_case_ids(manifest, PLAN_SUPPLEMENTS[version])
+        _require_exact_field(
+            manifest.get("schema"),
+            f"../transformation/plan-{version}.schema.json",
+            f"{PLAN_SUPPLEMENTS[version]}: schema",
+        )
+        for index, case in enumerate(manifest["cases"]):
+            rulings |= _case_rulings(case, f"{PLAN_SUPPLEMENTS[version]}.cases[{index}]")
+        counts[f"plan-{version}"] = len(manifest["cases"])
+    _validate_plan_manifests(root, plan_supplements, schema_map, PLAN_SUPPLEMENTS)
+
+    for version, relative in FRONTEND_SUPPLEMENTS.items():
+        manifest = _load_supplement(
+            root, relative, version, f"openstatspec-spss-syntax-frontend-v{version}", FRONTEND_MANIFESTS[version]
+        )
+        _require_unique_case_ids(manifest, relative)
+        rulings |= _validate_frontend_supplement(
+            root, version, manifest, frontend_manifests[version], schema_map
+        )
+        counts[f"frontend-{version}"] = len(manifest["cases"])
+
+    binding_supplements = {
+        version: _load_supplement(
+            root, relative, version, f"openstatspec-in-place-transformation-v{version}", BINDING_MANIFESTS[version]
+        )
+        for version, relative in BINDING_SUPPLEMENTS.items()
+    }
+    for version, manifest in binding_supplements.items():
+        _require_unique_case_ids(manifest, BINDING_SUPPLEMENTS[version])
+        for index, case in enumerate(manifest["cases"]):
+            rulings |= _case_rulings(case, f"{BINDING_SUPPLEMENTS[version]}.cases[{index}]")
+        counts[f"binding-{version}"] = len(manifest["cases"])
+    _validate_binding_manifests(binding_supplements, {}, {}, {}, BINDING_SUPPLEMENTS)
+
+    counts["sav-1.0"], sav_rulings = _validate_sav_supplement(root)
+    rulings |= sav_rulings
+    missing = sorted(SUPPLEMENT_RULINGS - rulings)
+    _require(not missing, f"supplement manifests cover no case for rulings: {', '.join(missing)}")
+    return counts
 
 
 def validate_release_metadata(root: Path) -> None:
@@ -964,6 +1240,8 @@ def validate_contract_artifacts(root: Path) -> ArtifactInventory:
         frontend_manifests,
     )
 
+    supplement_cases = _validate_supplements(root, frontend_manifests, schema_map)
+
     return ArtifactInventory(
         plan_cases={version: len(manifest["cases"]) for version, manifest in plan_manifests.items()},
         frontend_declared_cases={
@@ -978,4 +1256,5 @@ def validate_contract_artifacts(root: Path) -> ArtifactInventory:
             version: len(manifest["cases"])
             for version, manifest in binding_manifests.items()
         },
+        supplement_cases=supplement_cases,
     )

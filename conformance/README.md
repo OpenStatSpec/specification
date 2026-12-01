@@ -91,6 +91,66 @@ The `preflight-failure` source `fixtures/preflight-too-wide.sav` is not
 committed: as [`fixtures/README.md`](fixtures/README.md) states, the runner
 generates it with one more variable than the target profile permits.
 
+## Supplement manifests
+
+The files named `<base>-supplement-1.json` hold the conformance cases of the
+normative [Conformance Supplement 0.6](../docs/conformance-supplement-0.6.md).
+They apply to implementation claims that pin `v0.6.0` or later, in addition
+to the published manifest `<base>.json`, which stays byte-identical.
+
+- `spss-syntax-frontend-0.1-supplement-1.json` (15 cases),
+  `spss-syntax-frontend-0.2-supplement-1.json` (14) and
+  `spss-syntax-frontend-0.3-supplement-1.json` (14);
+- `transformation-plan-0.1-supplement-1.json` (2) and
+  `transformation-plan-0.2-supplement-1.json` (2);
+- `in-place-transformation-0.1-supplement-1.json` (1); and
+- `spss-sav-zsav-1.0-supplement-1.json` (9 fixtures).
+
+A supplement manifest uses the top-level keys and the case shape of its base
+manifest, so a runner of the base manifest can run it. It adds:
+
+- `supplement_to`, the file name of the base manifest, and
+  `supplement_document`, the path of the supplement document;
+- `rulings` on every case or fixture: the rulings it covers, keyed as in the
+  traceability table of the supplement document. A runner may ignore it.
+
+A supplement manifest is self-contained. It has no `inherited_manifests`, and
+a successful frontend case gives its plan inline as `expected_plan` (or as
+`expected_plan_0_1` in the 0.2 and 0.3 supplements), never as a reference to a
+case of another manifest.
+
+Every manifest request is schema-valid, with one exception: a frontend
+supplement case that expects `request_schema_invalid` may give a request that
+violates the request schema. Such a case may also give a schema-valid request
+that declares two names equal case-insensitively, or a numeric value label on
+a string variable.
+
+The In-Place 0.1 supplement case states the created target in `after`:
+`created_target`, `created_target_storage_kind`,
+`created_target_all_system_missing` and `audit_physical_table_schema`, the
+value the compact audit copies from the `dataset` row.
+
+The SAV/ZSAV supplement keeps the fixture shape of `spss-sav-zsav-1.0.json`.
+Its new `expects` values and `expected_catalog` keys are:
+
+- `dataset_spec_version` with `expected_catalog.dataset.spec_version`, and
+  `catalog_schema_version` with `expected_catalog.catalog_identity`;
+- `physical_table_schema_rule`: `dataset.physical_table_schema` follows the
+  supplement rule for the SQL profile under test;
+- `measurement_level_vocabulary`, `variable_role_vocabulary` and
+  `display_alignment_vocabulary` with `expected_catalog.variables` (only the
+  columns that the fixture sets explicitly are listed), and
+  `category_label_behavior_vocabulary` and `label_source_vocabulary` with
+  `expected_catalog.multiple_response_sets`;
+- `attribute_export_order` with `expected_catalog.dataset_attribute_export_order`
+  and `variable_attribute_export_order`, and `attribute_comparison_by_name`;
+- `lowest_highest_null_endpoints` with `expected_catalog.missing_rules`; and
+- `negative_zero_preserved_refused_or_reported` and
+  `nan_preserved_refused_or_declared_null` for the runner-generated fixtures
+  `fixtures/negative-zero.sav` and `fixtures/nan.sav`, which, like the
+  preflight fixture, are not committed: [`fixtures/README.md`](fixtures/README.md)
+  states how the runner generates them.
+
 ## SQL Transformation Workflow manifest
 
 `sql-transformation-workflow-0.1.json` gives the `hash_profile`, input

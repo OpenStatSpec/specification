@@ -1,0 +1,97 @@
+{
+  "manifest_version": "0.2",
+  "profile": "OpenStatSpec Transformation Plan 0.2 conformance supplement 1",
+  "contract": "openstatspec-transformation-plan-v0.2",
+  "schema": "../transformation/plan-0.2.schema.json",
+  "canonicalization": "restricted-rfc8785-utf8-sha256",
+  "supplement_to": "transformation-plan-0.2.json",
+  "supplement_document": "../docs/conformance-supplement-0.6.md",
+  "cases": [
+    {
+      "id": "reject-replace-target-not-source",
+      "rulings": [
+        "17"
+      ],
+      "plan": {
+        "contract": "openstatspec-transformation-plan-v0.2",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "q1",
+            "target": "q2",
+            "target_mode": "replace",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "0000000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "copy"
+            }
+          }
+        ]
+      },
+      "expected_plan_hash": null,
+      "expected_error": "target_already_exists"
+    },
+    {
+      "id": "reject-string-literal-compared-with-number",
+      "rulings": [
+        "20"
+      ],
+      "plan": {
+        "contract": "openstatspec-transformation-plan-v0.2",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "conditional_assign",
+            "condition": {
+              "expression": "comparison",
+              "left": {
+                "kind": "literal",
+                "value": {
+                  "type": "string",
+                  "value": "1"
+                }
+              },
+              "operator": "=",
+              "right": {
+                "kind": "literal",
+                "value": {
+                  "type": "binary64",
+                  "bits": "3ff0000000000000"
+                }
+              }
+            },
+            "target": "target",
+            "value": {
+              "kind": "literal",
+              "value": {
+                "type": "binary64",
+                "bits": "3ff0000000000000"
+              }
+            }
+          }
+        ]
+      },
+      "expected_plan_hash": null,
+      "expected_error": "expression_type_unsupported"
+    }
+  ]
+}

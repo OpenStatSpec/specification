@@ -1,0 +1,761 @@
+{
+  "manifest_version": "0.3",
+  "profile": "OpenStatSpec SPSS-like Syntax Frontend 0.3 conformance supplement 1",
+  "contract": "openstatspec-spss-syntax-frontend-v0.3",
+  "plan_contracts": [
+    "openstatspec-transformation-plan-v0.1",
+    "openstatspec-transformation-plan-v0.2"
+  ],
+  "request_schema": "../transformation/spss-syntax-frontend-0.3.schema.json",
+  "plan_schemas": {
+    "openstatspec-transformation-plan-v0.1": "../transformation/plan-0.1.schema.json",
+    "openstatspec-transformation-plan-v0.2": "../transformation/plan-0.2.schema.json"
+  },
+  "supplement_to": "spss-syntax-frontend-0.3.json",
+  "supplement_document": "../docs/conformance-supplement-0.6.md",
+  "cases": [
+    {
+      "id": "star-comment-ends-at-period-before-whitespace",
+      "rulings": [
+        "6"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "* ratio 1.5 is kept.\nRECODE q1 (1 = 0)."
+      },
+      "expected_plan_0_1": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "q1",
+            "target": "q1",
+            "target_mode": "replace",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "0000000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "copy"
+            }
+          }
+        ]
+      },
+      "expected_plan_contract": "openstatspec-transformation-plan-v0.1",
+      "expected_plan_hash": "091a2daeb490deb3369cba83b5197d1c43767432c9a04cbf3e55bd69296b67a8",
+      "expected_source_hash": "9ac5397bc8f932eb29f6da3b7acb38d63463d19dc60cdf70cead5f23772234c9",
+      "expected_error": null
+    },
+    {
+      "id": "comment-command-and-final-comment",
+      "rulings": [
+        "6"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "COMMENT see section 2.3.\nRECODE q1 (1 = 0).\n* done."
+      },
+      "expected_plan_0_1": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "q1",
+            "target": "q1",
+            "target_mode": "replace",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "0000000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "copy"
+            }
+          }
+        ]
+      },
+      "expected_plan_contract": "openstatspec-transformation-plan-v0.1",
+      "expected_plan_hash": "091a2daeb490deb3369cba83b5197d1c43767432c9a04cbf3e55bd69296b67a8",
+      "expected_source_hash": "24724869665248c31dfb3a4fbe303538aa7fe13f8e4ada8e063aba69b0245828",
+      "expected_error": null
+    },
+    {
+      "id": "reject-trailing-comment-without-period",
+      "rulings": [
+        "6"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0).\n* trailing note"
+      },
+      "expected_source_hash": "67619982c7c0d938faa82e9f2153ff4a2092887914e52277116c6e9a819e7d1a",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "slash-separated-recode-groups",
+      "rulings": [
+        "8"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE a (1 = 0) / b (2 = 0)."
+      },
+      "expected_plan_0_1": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "a",
+            "target": "a",
+            "target_mode": "replace",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "0000000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "copy"
+            }
+          },
+          {
+            "op": "recode",
+            "source": "b",
+            "target": "b",
+            "target_mode": "replace",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "4000000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "0000000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "copy"
+            }
+          }
+        ]
+      },
+      "expected_plan_contract": "openstatspec-transformation-plan-v0.1",
+      "expected_plan_hash": "d989158f5d878ae9e395d25881df0856cb52f0bbe5ffe1f6770cc4d22a34a223",
+      "expected_source_hash": "6760ac96ffd029f362bacb15e14acb3594b8043e3caaf705ec16beeb7c5e147f",
+      "expected_error": null
+    },
+    {
+      "id": "later-recode-group-sees-earlier-target",
+      "rulings": [
+        "8"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE a (1 = 10) INTO t / t (10 = 20)."
+      },
+      "expected_plan_0_1": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "a",
+            "target": "t",
+            "target_mode": "create",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "4024000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "system_missing"
+            }
+          },
+          {
+            "op": "recode",
+            "source": "t",
+            "target": "t",
+            "target_mode": "replace",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "4024000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "4034000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "copy"
+            }
+          }
+        ]
+      },
+      "expected_plan_contract": "openstatspec-transformation-plan-v0.1",
+      "expected_plan_hash": "beda89984cbcc5ca26eba04736122840964384e5ddcbd05cd93e5781cc5d12ea",
+      "expected_source_hash": "b9d22467cf2ee96fbd539c88d11665a9c0cf2b1ce5d187ac0398f3c2372855af",
+      "expected_error": null
+    },
+    {
+      "id": "slash-separated-formats-groups",
+      "rulings": [
+        "9"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "FORMATS a (F8.2) / b (F4)."
+      },
+      "expected_plan": {
+        "contract": "openstatspec-transformation-plan-v0.2",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "set_format",
+            "variable": "a",
+            "family": "F",
+            "width": 8,
+            "decimals": 2
+          },
+          {
+            "op": "set_format",
+            "variable": "b",
+            "family": "F",
+            "width": 4,
+            "decimals": 0
+          }
+        ]
+      },
+      "expected_plan_contract": "openstatspec-transformation-plan-v0.2",
+      "expected_plan_hash": "7cf25fb5201de5466709f5f4ed2a8baf2ab31fad714ecc5d0bf574850f63aa84",
+      "expected_source_hash": "b5351182a2c2037754bb543cf4a4782f6155f21113253f51cac9c94e6a57b302",
+      "expected_error": null
+    },
+    {
+      "id": "reject-function-call-in-predicate",
+      "rulings": [
+        "11"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "IF (ABS(a) = 1) target = 1."
+      },
+      "expected_source_hash": "2813cc731de6d25f5a3a8299067600acff1f3a39a5ae5b9bdab753072d25bafe",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-multiplication-inside-if",
+      "rulings": [
+        "arithmetic-in-if"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "IF (a * 2 = 1) target = 1."
+      },
+      "expected_source_hash": "46e91fcca21e007395cbdea0133ba88f012378bfea06b4b2949cbc7cb7b2106b",
+      "expected_error": "expression_type_unsupported"
+    },
+    {
+      "id": "reject-val-lab-abbreviation",
+      "rulings": [
+        "abbreviations"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "VAL LAB q1 1 'One'."
+      },
+      "expected_source_hash": "a435175d25e0c716b429e100943990683b18babfe13586af9851bff1989b800d",
+      "expected_error": "unsupported_spss_command"
+    },
+    {
+      "id": "reject-reversed-numeric-range",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (5 THRU 3 = 1)."
+      },
+      "expected_source_hash": "5460164a9d185e5bd29b778558bf6b2e9e1629141b451be5409da3c07e0745fc",
+      "expected_error": "invalid_variable_range"
+    },
+    {
+      "id": "reject-sysmis-joined-with-value-list",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1, SYSMIS = 0)."
+      },
+      "expected_source_hash": "41a319e1e0d0acf048a1a9eef10b16eb240d9e5c7366f3ab7578e790abbf7230",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-repeated-into-target",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE a b (1 = 0) INTO t T."
+      },
+      "expected_source_hash": "d28cbc3c65dde07865f313a75254c89aaa4a889e2557aac45a83327c75bb1a21",
+      "expected_error": "target_already_exists"
+    },
+    {
+      "id": "reject-string-variable-compared-with-number-alias",
+      "rulings": [
+        "20"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "IF (color NE 1) target = 1."
+      },
+      "expected_source_hash": "ee41ac7f103fea5a2967d99a51fd0d3ba916fd2a0edbd691956c10aeace28548",
+      "expected_error": "expression_type_unsupported"
+    },
+    {
+      "id": "reject-numeric-value-label-on-string-variable",
+      "rulings": [
+        "4"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.3",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string",
+              "value_labels": [
+                {
+                  "value": {
+                    "type": "binary64",
+                    "bits": "3ff0000000000000"
+                  },
+                  "label": "One"
+                }
+              ]
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0)."
+      },
+      "expected_source_hash": "68c05b0cae01476642c70956ddcaa693311be1a653ead1d1caf8b006843ed55b",
+      "expected_error": "request_schema_invalid"
+    }
+  ]
+}

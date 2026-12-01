@@ -1,0 +1,424 @@
+{
+  "manifest_version": "0.1",
+  "profile": "OpenStatSpec SPSS-like Syntax Frontend 0.1 conformance supplement 1",
+  "contract": "openstatspec-spss-syntax-frontend-v0.1",
+  "plan_contract": "openstatspec-transformation-plan-v0.1",
+  "request_schema": "../transformation/spss-syntax-frontend-0.1.schema.json",
+  "plan_schema": "../transformation/plan-0.1.schema.json",
+  "supplement_to": "spss-syntax-frontend-0.1.json",
+  "supplement_document": "../docs/conformance-supplement-0.6.md",
+  "cases": [
+    {
+      "id": "reject-request-schema-violation",
+      "rulings": [
+        "4"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "date"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0)."
+      },
+      "expected_source_hash": "68c05b0cae01476642c70956ddcaa693311be1a653ead1d1caf8b006843ed55b",
+      "expected_error": "request_schema_invalid"
+    },
+    {
+      "id": "reject-case-insensitive-duplicate-names",
+      "rulings": [
+        "4"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "Q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0)."
+      },
+      "expected_source_hash": "68c05b0cae01476642c70956ddcaa693311be1a653ead1d1caf8b006843ed55b",
+      "expected_error": "request_schema_invalid"
+    },
+    {
+      "id": "reject-numeric-value-label-on-string-variable",
+      "rulings": [
+        "4"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "color",
+              "storage_kind": "string",
+              "value_labels": [
+                {
+                  "value": {
+                    "type": "binary64",
+                    "bits": "3ff0000000000000"
+                  },
+                  "label": "One"
+                }
+              ]
+            }
+          ]
+        },
+        "source_text": "VALUE LABELS color 'R' 'Red'."
+      },
+      "expected_source_hash": "9d41e3144bd4f93d074fd464695cac178393fe0de7478db8ea3bf85897ac7c38",
+      "expected_error": "request_schema_invalid"
+    },
+    {
+      "id": "reject-else-only-recode",
+      "rulings": [
+        "5"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (ELSE = 0)."
+      },
+      "expected_source_hash": "7b34f487ff9dac83c9fe8bca03a3059d1456ab620fe64503a46ee2eb36589c51",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-final-command-without-period",
+      "rulings": [
+        "6"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0).\nVARIABLE LABELS q1 'Recoded'"
+      },
+      "expected_source_hash": "0c12c5267801967545b68e784f04a5af73022b3cbd97e4fdf00bc799b4781bf9",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "inner-period-in-names",
+      "rulings": [
+        "7"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "a.b",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE a.b (1 = 0) INTO c.d."
+      },
+      "expected_plan": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "a.b",
+            "target": "c.d",
+            "target_mode": "create",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "literal",
+                  "value": {
+                    "type": "binary64",
+                    "bits": "0000000000000000"
+                  }
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "system_missing"
+            }
+          }
+        ]
+      },
+      "expected_plan_hash": "f55961d64e59f68e7c7d4549019132d67b29af2ad6b05393040889369a322d76",
+      "expected_source_hash": "9897e2c5e5e8f848512fbd5351f0fb6a75448b85955dda99aefe5bf5ef2dbe8e",
+      "expected_error": null
+    },
+    {
+      "id": "reject-reserved-word-into-target",
+      "rulings": [
+        "7"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0) INTO with."
+      },
+      "expected_source_hash": "9b1c09748ee0f8c60e52a804996a669c017d34644f00df4b4f0bed3a004583f5",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "lowercase-mapping-matches-non-ascii-name",
+      "rulings": [
+        "7"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "ära",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "VARIABLE LABELS ÄRA 'Era'."
+      },
+      "expected_plan": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "set_variable_label",
+            "variable": "ära",
+            "label": "Era"
+          }
+        ]
+      },
+      "expected_plan_hash": "57cacc0a67c8204b8fdf32454f4c14c3af1d260607a45f46381bcf334a010d76",
+      "expected_source_hash": "e6ab2fa9bef49e984bedd8ec4ad38329fc21c3561f6470fdb310356a186f3769",
+      "expected_error": null
+    },
+    {
+      "id": "reject-case-folding-only-match",
+      "rulings": [
+        "7"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "straße",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "VARIABLE LABELS STRASSE 'Street'."
+      },
+      "expected_source_hash": "e3837949236df37085e1bf2a27a232ba6d70b152b6476359f91504cd6514fb6a",
+      "expected_error": "unknown_variable"
+    },
+    {
+      "id": "reject-frontend-0.2-command",
+      "rulings": [
+        "0.1-boundary"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "COMPUTE q1 = 1."
+      },
+      "expected_source_hash": "141d0749394be35f14acaf9bdd3c99bd969a7f274355f46eced2f3abdd127fa1",
+      "expected_error": "unsupported_spss_command"
+    },
+    {
+      "id": "reject-var-lab-abbreviation",
+      "rulings": [
+        "abbreviations"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "VAR LAB q1 'Score'."
+      },
+      "expected_source_hash": "3a11b2e45bbed67ada58283924bdccc451cb330ab96b71fb75b31a78a72c0b26",
+      "expected_error": "unsupported_spss_command"
+    },
+    {
+      "id": "reject-reversed-numeric-range",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (5 THRU 3 = 1)."
+      },
+      "expected_source_hash": "5460164a9d185e5bd29b778558bf6b2e9e1629141b451be5409da3c07e0745fc",
+      "expected_error": "invalid_numeric_range"
+    },
+    {
+      "id": "reject-into-existing-variable",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "q2",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = 0) INTO Q2."
+      },
+      "expected_source_hash": "5b2088656f8c9d8ddd9148bb3596133fcb002fd63ec1d4b4a51a8ef55019ad27",
+      "expected_error": "target_already_exists"
+    },
+    {
+      "id": "reject-value-list-joined-with-range",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1, 2 THRU 3 = 0)."
+      },
+      "expected_source_hash": "c0f7595e7753eb94f8bf47cf8696a639e94ec605b69ef93720d5044244f4b073",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "sysmis-only-recode-into-creates-numeric-target",
+      "rulings": [
+        "18"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.1",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "q1",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE q1 (1 = SYSMIS) INTO r."
+      },
+      "expected_plan": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "recode",
+            "source": "q1",
+            "target": "r",
+            "target_mode": "create",
+            "rules": [
+              {
+                "match": {
+                  "kind": "values",
+                  "values": [
+                    {
+                      "type": "binary64",
+                      "bits": "3ff0000000000000"
+                    }
+                  ]
+                },
+                "result": {
+                  "kind": "system_missing"
+                }
+              }
+            ],
+            "unmatched": {
+              "kind": "system_missing"
+            }
+          }
+        ]
+      },
+      "expected_plan_hash": "32c2911658c3a624072ee44101c926647de7af7ea4e4707098489de49b9918c0",
+      "expected_source_hash": "3e1487d7e8b9b299d4f0e53a782925ce1f0e3939a539143d5d8dbb23633dff1e",
+      "expected_error": null
+    }
+  ]
+}

@@ -174,7 +174,8 @@ if __name__ == "__main__":
             "Validated contract artifacts: "
             f"Plan {dict(inventory.plan_cases)}, "
             f"Frontend {dict(inventory.frontend_effective_cases)}, "
-            f"Binding {dict(inventory.binding_cases)}."
+            f"Binding {dict(inventory.binding_cases)}, "
+            f"Supplements {dict(inventory.supplement_cases)}."
         )
     except (DoltDeclarationError, ArtifactValidationError) as error:
         raise SystemExit(str(error)) from error
