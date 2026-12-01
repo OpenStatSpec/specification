@@ -65,7 +65,8 @@ CATALOG_VOCABULARIES = {
 V030_COMMIT = "cd8f198c68b849eb8ed018a894670a0904c2181d"
 V040_RELEASE = "v0.4.0"
 V041_RELEASE = "v0.4.1"
-CURRENT_RELEASE = "v0.5.1"
+V051_RELEASE = "v0.5.1"
+CURRENT_RELEASE = "v0.6.0"
 V030_PROFILE_DOCUMENTS = (
     "docs/transformation-plan-profile-0.2.md",
     "docs/spss-syntax-frontend-profile-0.2.md",
@@ -1087,8 +1088,14 @@ def validate_release_metadata(root: Path) -> None:
         "CHANGELOG v0.4.1 release entry is missing",
     )
     _require(
-        f"## {CURRENT_RELEASE} - 2026-11-21" in changelog
-        and f"OpenStatSpec `{CURRENT_RELEASE}` is a documentation patch." in changelog,
+        f"## {V051_RELEASE} - 2026-11-21" in changelog
+        and f"OpenStatSpec `{V051_RELEASE}` is a documentation patch." in changelog,
+        f"CHANGELOG {V051_RELEASE} release entry is missing",
+    )
+    _require(
+        f"## {CURRENT_RELEASE} - 2026-12-01" in changelog
+        and f"OpenStatSpec `{CURRENT_RELEASE}` is a minor release." in changelog
+        and "claims pinned to earlier releases stay valid" in changelog,
         f"CHANGELOG {CURRENT_RELEASE} release entry is missing",
     )
     readme = " ".join(_load_text(root, "README.md").split())

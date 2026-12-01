@@ -2,8 +2,15 @@
 
 This is a working to-do list for OpenStatSpec. Items below describe intended work, not promises of a release date or expanded scope.
 
-## Current status (2026-11-21)
+## Current status (2026-12-01)
 
+- Specification `v0.6.0` is a minor release over `v0.5.1`: the normative
+  [Conformance Supplement 0.6](docs/conformance-supplement-0.6.md) and its
+  supplement manifests settle the implementation differences of issue #27,
+  and Dolt may refuse negative zero as a declared policy. Published
+  manifests and schemas are unchanged, so earlier pins remain valid. Python
+  `0.10.0`, PHP `0.9.0` and the next Statscraft minor release are planned to
+  pin `v0.6.0`; the companion package goes to `0.2.0`.
 - Specification `v0.5.1` is a documentation patch over `v0.5.0`: informative
   notes where the published implementations agree, and release bookkeeping.
   No contract or artifact changed, so `v0.5.0` pins remain valid. Open
@@ -71,7 +78,7 @@ Prerequisite: the core mapping and canonical fixtures are stable enough to test 
   and fixtures.
 - [x] Define adapter conformance guidance; each adapter repository owns its runtime CI and evidence.
 - [x] Define versioning and compatibility guidance for the specification and profiles.
-- [x] Publish release notes and tagged specification releases; `v0.5.1` is the
+- [x] Publish release notes and tagged specification releases; `v0.6.0` is the
   current public specification release and is immutable.
 - [ ] Expand implementation, dialect-profile, and adoption documentation from real adapter experience.
   The [Statscraft record](docs/implementation-profiles/statscraft.md) documents
@@ -179,6 +186,10 @@ follows and does not block specification publication.
 11. [x] Published documentation patch release `v0.5.1` with informative
     clarifications found by an independent implementation; no normative
     contract or conformance artifact changed.
+12. [x] Prepared minor release `v0.6.0`: the normative conformance supplement,
+    seven supplement manifests and the Dolt negative-zero relaxation, with the
+    published manifests and schemas pinned unchanged. Adapter adoption follows
+    the tag and is gated separately.
 
 Optional workflow conformance and future frontend generations remain downstream
 implementation work. Frontend 0.3 has its own completed adapter evidence in the
