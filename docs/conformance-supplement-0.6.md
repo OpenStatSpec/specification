@@ -7,10 +7,11 @@ Status: published with OpenStatSpec `v0.6.0`. The key words **MUST**,
 
 This supplement settles the implementation differences collected in
 [issue #27](https://github.com/OpenStatSpec/specification/issues/27). It adds
-no profile version and changes no contract identifier. The published profile
-documents, conformance manifests, request and plan schemas, and
-`sql/schema-outline.sql` stay byte-identical; repository validation pins their
-SHA-256.
+no profile version and changes no contract identifier. The published
+conformance manifests, request and plan schemas, and `sql/schema-outline.sql`
+stay byte-identical; repository validation pins their SHA-256. The published
+profile documents keep their contracts and only gain a pointer to this
+supplement.
 
 The supplement is binding for an implementation claim that pins
 specification `v0.6.0` or a later release. A claim pinned to an earlier
@@ -37,8 +38,11 @@ no case of another manifest.
 All manifests are in [`../conformance/`](../conformance/). The supplement
 manifests use the case shape and keys of their published manifests and are
 described in [`../conformance/README.md`](../conformance/README.md). The
-Frontend 0.3 adapter claim gate in its profile document stays unchanged; a
-claim pinning `v0.6.0` runs the 14 supplement cases in addition to the 90
+Frontend 0.3 adapter claim gate in its profile document stays unchanged. Its
+first item, which names the exact `v0.4.0` commit, is met by a claim that pins
+`v0.6.0` or a later release, because the Frontend 0.3 manifests and schemas
+in that release are byte-identical to `v0.4.0`; every other gate item still
+applies. Such a claim runs the 14 supplement cases in addition to the 90
 effective Frontend 0.3 cases.
 
 ## SPSS Syntax Frontend 0.1
@@ -61,7 +65,9 @@ text contains, and no plan is produced.
 Every command ends with its terminating period, including the last command of
 the program. A program whose last command, or any text after the last
 terminated command, has no terminating period MUST fail with
-`spss_syntax_error`.
+`spss_syntax_error`. Whitespace and, under Frontend 0.3, a complete `/* */`
+block comment are not text for this rule, so `EXECUTE. /* note */` is valid
+under Frontend 0.3; an unterminated block comment still fails.
 
 A `*` comment and a `COMMENT` command end at the first period that is followed
 by whitespace or by the end of the input. Any other period inside them is

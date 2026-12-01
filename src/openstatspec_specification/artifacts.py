@@ -886,6 +886,12 @@ def _validate_frontend_supplement(
                 expected_error == "request_schema_invalid",
                 f"{context}.request: schema-invalid request must expect request_schema_invalid",
             )
+        elif _request_semantically_invalid(request):
+            _require(
+                expected_error == "request_schema_invalid",
+                f"{context}.request: duplicate names or a numeric label on a string variable "
+                "must expect request_schema_invalid",
+            )
         elif expected_error == "request_schema_invalid":
             _require(
                 _request_semantically_invalid(request),

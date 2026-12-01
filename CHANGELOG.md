@@ -8,9 +8,11 @@ Future changes will be listed here.
 
 OpenStatSpec `v0.6.0` is a minor release. It publishes a normative
 conformance supplement with new supplement manifests and relaxes the Dolt
-negative-zero boundary rule. Every published profile, contract identifier,
-manifest, schema and `sql/schema-outline.sql` stays byte-identical, so claims
-pinned to earlier releases stay valid; the supplement binds claims that pin
+negative-zero boundary rule. Every published conformance manifest, request
+and plan schema and `sql/schema-outline.sql` stays byte-identical, and no
+profile contract or contract identifier changes (the profile documents only
+gain a pointer to the supplement), so claims pinned to earlier releases stay
+valid; the supplement binds claims that pin
 `v0.6.0` or later. The rulings settle the implementation differences
 collected in issue #27.
 
