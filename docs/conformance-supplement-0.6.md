@@ -217,10 +217,11 @@ variable that binds to a string variable fails in binding, before mutation.
 
 A writer MUST store `dataset.spec_version` as `"1.0"` and
 `catalog_identity.schema_version` as the version of
-[`../sql/schema-outline.sql`](../sql/schema-outline.sql), which is `1`. A
-reader MUST accept a catalog that an earlier implementation release wrote
-with a legacy value (for example `spec_version = "spss-sav-zsav-1.0"` or
-another `schema_version`) when the catalog otherwise verifies.
+[`../sql/schema-outline.sql`](../sql/schema-outline.sql), which is `1`. An
+implementation MUST keep reading, or migrate, catalogs that its own earlier
+releases wrote with a legacy value (for example `spec_version =
+"spss-sav-zsav-1.0"` or another `schema_version`). This supplement does not
+require a reader to accept legacy values written by another implementation.
 
 ### Vocabularies
 
@@ -235,8 +236,9 @@ declares no value.
 | `multiple_response_set.category_label_behavior` | `variable_labels`, `counted_values` |
 | `multiple_response_set.label_source` | `set_label`, `variable_label` |
 
-A writer MUST write these text values. A reader MUST also accept the legacy
-numeric strings of the SPSS dictionary codes: for `measurement_level`, `0`
+A writer MUST write these text values. An implementation whose earlier
+releases wrote the numeric strings of the SPSS dictionary codes MUST keep
+reading, or migrate, them: for `measurement_level`, `0`
 (unknown), `1` (`nominal`), `2` (`ordinal`) and `3` (`scale`); for
 `display_alignment`, `0` (`left`), `1` (`right`) and `2` (`center`); for
 `variable_role`, `0` (`input`), `1` (`target`), `2` (`both`), `3` (`none`),
