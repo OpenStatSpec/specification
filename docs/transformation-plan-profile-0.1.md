@@ -1,5 +1,7 @@
 # OpenStatSpec Transformation Plan Profile 0.1
 
+Implementation claims that pin OpenStatSpec `v0.6.0` or later also follow the normative [Conformance Supplement 0.6](conformance-supplement-0.6.md).
+
 ## Status and scope
 
 This optional profile defines a canonical, dialect-neutral transformation plan.

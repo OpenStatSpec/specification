@@ -1,0 +1,224 @@
+{
+  "manifest_version": "1.0",
+  "profile": "OpenStatSpec SPSS SAV/ZSAV 1.0 conformance supplement 1",
+  "supplement_to": "spss-sav-zsav-1.0.json",
+  "supplement_document": "../docs/conformance-supplement-0.6.md",
+  "fixtures": [
+    {
+      "id": "dataset-spec-version",
+      "rulings": [
+        "13"
+      ],
+      "source": "fixtures/core-numeric-string.sav",
+      "directions": [
+        "import"
+      ],
+      "expects": [
+        "dataset_spec_version"
+      ],
+      "expected_catalog": {
+        "dataset": {
+          "spec_version": "1.0"
+        }
+      }
+    },
+    {
+      "id": "physical-table-schema",
+      "rulings": [
+        "25"
+      ],
+      "source": "fixtures/core-numeric-string.sav",
+      "directions": [
+        "import"
+      ],
+      "expects": [
+        "physical_table_schema_rule"
+      ]
+    },
+    {
+      "id": "catalog-schema-version",
+      "rulings": [
+        "13"
+      ],
+      "source": "fixtures/core-numeric-string.sav",
+      "directions": [
+        "import"
+      ],
+      "expects": [
+        "catalog_schema_version"
+      ],
+      "expected_catalog": {
+        "catalog_identity": {
+          "contract_id": "openstatspec-strict-wide-table-v1",
+          "schema_version": 1
+        }
+      }
+    },
+    {
+      "id": "variable-vocabularies",
+      "rulings": [
+        "16"
+      ],
+      "source": "fixtures/dictionary-and-display.sav",
+      "directions": [
+        "import",
+        "semantic_round_trip"
+      ],
+      "expects": [
+        "measurement_level_vocabulary",
+        "variable_role_vocabulary",
+        "display_alignment_vocabulary"
+      ],
+      "expected_catalog": {
+        "variables": [
+          {
+            "variable": "respondent_id",
+            "variable_role": "none",
+            "display_alignment": "right"
+          },
+          {
+            "variable": "gender",
+            "measurement_level": "nominal",
+            "variable_role": "input",
+            "display_alignment": "center"
+          },
+          {
+            "variable": "satisfaction",
+            "measurement_level": "ordinal",
+            "variable_role": "target",
+            "display_alignment": "center"
+          },
+          {
+            "variable": "income",
+            "measurement_level": "scale",
+            "variable_role": "input"
+          },
+          {
+            "variable": "comment",
+            "measurement_level": "nominal",
+            "variable_role": "none",
+            "display_alignment": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "multiple-response-vocabularies",
+      "rulings": [
+        "16"
+      ],
+      "source": "fixtures/weight-and-string-mr.sav",
+      "directions": [
+        "import",
+        "semantic_round_trip"
+      ],
+      "expects": [
+        "category_label_behavior_vocabulary",
+        "label_source_vocabulary"
+      ],
+      "expected_catalog": {
+        "multiple_response_sets": [
+          {
+            "name": "$contact_text",
+            "category_label_behavior": "counted_values",
+            "label_source": "variable_label"
+          }
+        ]
+      }
+    },
+    {
+      "id": "attribute-export-order",
+      "rulings": [
+        "14"
+      ],
+      "source": "fixtures/long-utf8-and-attributes.sav",
+      "directions": [
+        "export",
+        "semantic_round_trip"
+      ],
+      "expects": [
+        "attribute_export_order",
+        "attribute_comparison_by_name"
+      ],
+      "expected_catalog": {
+        "dataset_attribute_export_order": [
+          "$VariableView2",
+          "fixture_metadata"
+        ],
+        "variable_attribute_export_order": [
+          {
+            "variable": "long_utf8_text",
+            "names": [
+              "source_tags"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lowest-highest-null-endpoints",
+      "rulings": [
+        "lowest-highest-endpoints"
+      ],
+      "source": "fixtures/missing-rules.sav",
+      "directions": [
+        "import",
+        "semantic_round_trip"
+      ],
+      "expects": [
+        "lowest_highest_null_endpoints"
+      ],
+      "expected_catalog": {
+        "missing_rules": [
+          {
+            "variable": "lowest_to_zero",
+            "ordinal": 1,
+            "rule_kind": "numeric_range",
+            "lower_special": "LOWEST",
+            "numeric_lower": null,
+            "upper_special": null,
+            "numeric_upper": 0.0
+          },
+          {
+            "variable": "highest_from_100",
+            "ordinal": 1,
+            "rule_kind": "numeric_range",
+            "lower_special": null,
+            "numeric_lower": 100.0,
+            "upper_special": "HIGHEST",
+            "numeric_upper": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative-zero",
+      "rulings": [
+        "21",
+        "23"
+      ],
+      "source": "fixtures/negative-zero.sav",
+      "directions": [
+        "import",
+        "semantic_round_trip"
+      ],
+      "expects": [
+        "negative_zero_preserved_refused_or_reported"
+      ]
+    },
+    {
+      "id": "nan",
+      "rulings": [
+        "21"
+      ],
+      "source": "fixtures/nan.sav",
+      "directions": [
+        "import",
+        "semantic_round_trip"
+      ],
+      "expects": [
+        "nan_preserved_refused_or_declared_null"
+      ]
+    }
+  ]
+}

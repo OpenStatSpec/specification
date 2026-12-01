@@ -12,10 +12,20 @@ from openstatspec_specification.artifacts import ArtifactValidationError
 from openstatspec_specification.artifacts import canonical_json_bytes
 from openstatspec_specification.artifacts import validate_release_metadata
 from openstatspec_specification.artifacts import validate_contract_artifacts
+from openstatspec_specification.artifacts import validate_published_artifacts
 from openstatspec_specification.artifacts import source_hash
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SUPPLEMENT_CASES = {
+    "plan-0.1": 2,
+    "plan-0.2": 2,
+    "frontend-0.1": 16,
+    "frontend-0.2": 14,
+    "frontend-0.3": 14,
+    "binding-0.1": 1,
+    "sav-1.0": 9,
+}
 
 
 def test_frontend_03_final_inventory() -> None:
@@ -30,6 +40,7 @@ def test_released_contract_artifact_inventory_is_valid() -> None:
     assert inventory.frontend_declared_cases == {"0.1": 13, "0.2": 44, "0.3": 35}
     assert inventory.frontend_effective_cases == {"0.1": 13, "0.2": 44, "0.3": 90}
     assert inventory.binding_cases == {"0.1": 6, "0.2": 11}
+    assert inventory.supplement_cases == SUPPLEMENT_CASES
 
 
 def test_frontend_03_request_schema_is_registered() -> None:
@@ -269,4 +280,80 @@ def test_superseded_replacement_must_keep_request_identity(tmp_path: Path) -> No
     replacement["request"]["input_alias"] = "other"
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ArtifactValidationError, match="superseded case request mismatch"):
+        validate_contract_artifacts(root)
+
+
+def test_published_artifacts_are_unchanged() -> None:
+    validate_published_artifacts(ROOT)
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["conformance/spss-syntax-frontend-0.3.json", "transformation/plan-0.1.schema.json", "sql/schema-outline.sql"],
+)
+def test_changed_published_artifact_fails_closed(tmp_path: Path, relative: str) -> None:
+    root = copied_artifacts(tmp_path)
+    path = root / relative
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ArtifactValidationError, match="published artifact changed"):
+        validate_published_artifacts(root)
+
+
+def _edit_supplement(root: Path, name: str, case_id: str, edit) -> None:
+    path = root / "conformance" / name
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    cases = manifest.get("cases", manifest.get("fixtures"))
+    edit(next(case for case in cases if case["id"] == case_id))
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def test_schema_invalid_request_must_expect_request_schema_invalid(tmp_path: Path) -> None:
+    root = copied_artifacts(tmp_path)
+    _edit_supplement(
+        root, "spss-syntax-frontend-0.1-supplement-1.json", "reject-request-schema-violation",
+        lambda case: case.update(expected_error="spss_syntax_error"),
+    )
+    with pytest.raises(ArtifactValidationError, match="must expect request_schema_invalid"):
+        validate_contract_artifacts(root)
+
+
+@pytest.mark.parametrize("names", [("q1", "q2"), ("stra\u00dfe", "STRASSE")])
+def test_request_schema_invalid_needs_an_invalid_request(tmp_path: Path, names: tuple[str, str]) -> None:
+    root = copied_artifacts(tmp_path)
+
+    def edit(case: dict) -> None:
+        for variable, name in zip(case["request"]["input_schema"]["variables"], names):
+            variable["name"] = name
+
+    _edit_supplement(
+        root, "spss-syntax-frontend-0.1-supplement-1.json", "reject-case-insensitive-duplicate-names", edit,
+    )
+    with pytest.raises(ArtifactValidationError, match="request_schema_invalid needs"):
+        validate_contract_artifacts(root)
+
+
+def test_supplement_plan_hash_mismatch_fails_closed(tmp_path: Path) -> None:
+    root = copied_artifacts(tmp_path)
+    _edit_supplement(
+        root, "spss-syntax-frontend-0.3-supplement-1.json", "slash-separated-recode-groups",
+        lambda case: case.update(expected_plan_hash="0" * 64),
+    )
+    with pytest.raises(ArtifactValidationError, match="plan hash mismatch"):
+        validate_contract_artifacts(root)
+
+
+def test_every_ruling_needs_a_supplement_case(tmp_path: Path) -> None:
+    root = copied_artifacts(tmp_path)
+    _edit_supplement(
+        root, "spss-syntax-frontend-0.1-supplement-1.json", "reject-else-only-recode",
+        lambda case: case.update(rulings=["recode-diagnostics"]),
+    )
+    with pytest.raises(ArtifactValidationError, match="rulings: 5"):
+        validate_contract_artifacts(root)
+
+
+def test_runner_generated_fixture_must_not_be_committed(tmp_path: Path) -> None:
+    root = copied_artifacts(tmp_path)
+    (root / "conformance/fixtures/negative-zero.sav").write_bytes(b"$FL2")
+    with pytest.raises(ArtifactValidationError, match="must not be committed"):
         validate_contract_artifacts(root)

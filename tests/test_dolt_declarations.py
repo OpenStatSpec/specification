@@ -368,3 +368,42 @@ def test_declaration_entry_symlink_inspection_failures_are_typed(
 
     monkeypatch.setattr(Path, "is_symlink", fail_is_symlink)
     _assert_sanitized_io_error(source.declaration_resources)
+
+
+def _baseline_dolt() -> dict:
+    return copy.deepcopy(json.loads(
+        (REPOSITORY_ROOT / "sql/dialect-profile-baseline.json").read_text(encoding="utf-8")
+    )["profiles"]["dolt"])
+
+
+@pytest.mark.parametrize(
+    ("expected", "valid"),
+    [("accept_bit_exact_round_trip", True), ("reject_before_mutation", True), ("accept", False)],
+)
+def test_negative_zero_may_be_a_declared_refusal(expected: str, valid: bool) -> None:
+    declaration = _baseline_dolt()
+    case = next(
+        case for case in declaration["boundary_conformance"]["double_cases"]
+        if case["id"] == "negative_zero"
+    )
+    case["expected"] = expected
+    source = DoltDeclarationSource.from_directory(REPOSITORY_ROOT)
+    if valid:
+        validate_dolt_declaration(declaration, "synthetic negative zero", source=source)
+    else:
+        with pytest.raises(DoltDeclarationError, match="negative_zero expected result"):
+            validate_dolt_declaration(declaration, "synthetic negative zero", source=source)
+
+
+def test_positive_zero_refusal_stays_invalid() -> None:
+    declaration = _baseline_dolt()
+    case = next(
+        case for case in declaration["boundary_conformance"]["double_cases"]
+        if case["id"] == "positive_zero"
+    )
+    case["expected"] = "reject_before_mutation"
+    with pytest.raises(DoltDeclarationError, match="positive_zero expected result"):
+        validate_dolt_declaration(
+            declaration, "synthetic positive zero",
+            source=DoltDeclarationSource.from_directory(REPOSITORY_ROOT),
+        )

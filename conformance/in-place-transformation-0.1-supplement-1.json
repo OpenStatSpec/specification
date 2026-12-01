@@ -1,0 +1,66 @@
+{
+  "manifest_version": "0.1",
+  "profile": "OpenStatSpec In-Place Transformation Binding 0.1 conformance supplement 1",
+  "contract": "openstatspec-in-place-transformation-v0.1",
+  "supplement_to": "in-place-transformation-0.1.json",
+  "supplement_document": "../docs/conformance-supplement-0.6.md",
+  "cases": [
+    {
+      "id": "sqlite-sysmis-only-recode-creates-numeric-target",
+      "rulings": [
+        "18",
+        "25"
+      ],
+      "database_profile": "sqlite",
+      "source_text": "RECODE q1 (1 = SYSMIS) INTO r.",
+      "before": {
+        "dataset_id": "11111111-1111-4111-8111-111111111111",
+        "physical_table_schema": null,
+        "physical_table_name": "data_survey",
+        "dataset_count": 1,
+        "persistent_data_table_count": 1
+      },
+      "after": {
+        "dataset_id": "11111111-1111-4111-8111-111111111111",
+        "physical_table_schema": null,
+        "physical_table_name": "data_survey",
+        "dataset_count": 1,
+        "persistent_data_table_count": 1,
+        "created_target": "r",
+        "created_target_storage_kind": "numeric",
+        "created_target_all_system_missing": true,
+        "audit_physical_table_schema": null
+      },
+      "forbidden_artifacts": [
+        "derived_dataset_row",
+        "persistent_output_table",
+        "full_table_copy",
+        "staging_dataset",
+        "staging_relation",
+        "snapshot_table",
+        "rollback_table",
+        "dataset_version_row",
+        "retirement_or_recovery_row",
+        "temporary_object_residue"
+      ],
+      "required_audit_fields": [
+        "apply_id",
+        "contract_id",
+        "database_profile",
+        "dataset_id",
+        "physical_table_schema",
+        "physical_table_name",
+        "plan_hash",
+        "source_hash",
+        "actor",
+        "status",
+        "dolt_branch",
+        "dolt_head_before",
+        "dolt_head_after",
+        "operation_count",
+        "started_at",
+        "completed_at"
+      ]
+    }
+  ]
+}

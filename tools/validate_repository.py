@@ -16,6 +16,7 @@ from openstatspec_specification.dolt import (  # noqa: E402
 from openstatspec_specification.artifacts import (  # noqa: E402
     ArtifactValidationError,
     validate_contract_artifacts,
+    validate_published_artifacts,
     validate_release_metadata,
 )
 
@@ -166,13 +167,15 @@ def validate_repository_controls() -> None:
 if __name__ == "__main__":
     try:
         main()
+        validate_published_artifacts(ROOT)
         inventory = validate_contract_artifacts(ROOT)
         validate_repository_controls()
         print(
             "Validated contract artifacts: "
             f"Plan {dict(inventory.plan_cases)}, "
             f"Frontend {dict(inventory.frontend_effective_cases)}, "
-            f"Binding {dict(inventory.binding_cases)}."
+            f"Binding {dict(inventory.binding_cases)}, "
+            f"Supplements {dict(inventory.supplement_cases)}."
         )
     except (DoltDeclarationError, ArtifactValidationError) as error:
         raise SystemExit(str(error)) from error

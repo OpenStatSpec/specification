@@ -1,5 +1,7 @@
 # SPSS SAV/ZSAV Profile 1.0
 
+Implementation claims that pin OpenStatSpec `v0.6.0` or later also follow the normative [Conformance Supplement 0.6](conformance-supplement-0.6.md).
+
 ## Status and conformance language
 
 This is a versioned normative profile for unencrypted IBM SPSS Statistics system files: SAV and ZSAV. Terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are normative.

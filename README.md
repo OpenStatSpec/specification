@@ -8,6 +8,12 @@ The first profile targets IBM SPSS Statistics system files. It maps one source d
 
 The [SPSS SAV/ZSAV profile](docs/spss-sav-zsav-profile-1.0.md) defines normative conformance language, a canonical relational schema, generated fixtures, and reference-adapter coverage. The SQL layer includes independent SQLite, PostgreSQL, MySQL/MariaDB/InnoDB, and Dolt profiles. Implementations must pin the exact specification commit they test against. Release identifiers and immutable provenance belong in tagged releases and capability declarations rather than in this README.
 
+The normative [Conformance Supplement 0.6](docs/conformance-supplement-0.6.md)
+settles the implementation differences found by comparing independent
+implementations. It is binding for claims that pin `v0.6.0` or later and adds
+self-contained supplement manifests beside the published ones, which stay
+unchanged; claims pinned to earlier releases stay valid.
+
 The [server-version policy](sql/server-version-policy.md) covers the maintained
 MySQL 8.4.x/9.7.x, MariaDB 11.4.x/11.8.x/12.3.x and PostgreSQL 17.x/18.x
 series while requiring exact patch-version CI evidence. Microsoft SQL Server
@@ -73,6 +79,8 @@ released Plan 0.1/0.2 contracts and does not change SQL binding behavior.
 - `sql/server-version-policy.md` — server release-series claims and exact reference-CI targets.
 - `docs/mssql-dialect-roadmap.md` — unsupported future SQL Server dialect plan.
 
+- `docs/conformance-supplement-0.6.md` and `conformance/*-supplement-1.json`:
+  normative rulings and supplement cases for claims that pin `v0.6.0` or later.
 - `docs/architecture.md` — model boundary and catalog outline.
 - `docs/spss-profile.md` — SPSS source-faithful mapping rules.
 - [Python / pinned pyspssio implementation profile](docs/implementation-profiles/python-pyspssio-0.5.1.md) — Python adapter pyspssio capability boundary; it does not relax the normative SAV/ZSAV profile.

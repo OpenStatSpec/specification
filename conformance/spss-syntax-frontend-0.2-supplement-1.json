@@ -1,0 +1,505 @@
+{
+  "manifest_version": "0.2",
+  "profile": "OpenStatSpec SPSS-like Syntax Frontend 0.2 conformance supplement 1",
+  "contract": "openstatspec-spss-syntax-frontend-v0.2",
+  "plan_contracts": [
+    "openstatspec-transformation-plan-v0.1",
+    "openstatspec-transformation-plan-v0.2"
+  ],
+  "request_schema": "../transformation/spss-syntax-frontend-0.2.schema.json",
+  "plan_schemas": {
+    "openstatspec-transformation-plan-v0.1": "../transformation/plan-0.1.schema.json",
+    "openstatspec-transformation-plan-v0.2": "../transformation/plan-0.2.schema.json"
+  },
+  "supplement_to": "spss-syntax-frontend-0.2.json",
+  "supplement_document": "../docs/conformance-supplement-0.6.md",
+  "cases": [
+    {
+      "id": "reject-request-schema-violation",
+      "rulings": [
+        "4"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "target",
+              "storage_kind": "numeric",
+              "measurement_level": "interval"
+            }
+          ]
+        },
+        "source_text": "COMPUTE target = 1."
+      },
+      "expected_source_hash": "ed73fae5032a31e05307c948aa04e63b89d235d73f1a95720bb50eec002d89b3",
+      "expected_error": "request_schema_invalid"
+    },
+    {
+      "id": "formats-width-without-decimals",
+      "rulings": [
+        "9"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "FORMATS target (F8)."
+      },
+      "expected_plan": {
+        "contract": "openstatspec-transformation-plan-v0.2",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "set_format",
+            "variable": "target",
+            "family": "F",
+            "width": 8,
+            "decimals": 0
+          }
+        ]
+      },
+      "expected_plan_contract": "openstatspec-transformation-plan-v0.2",
+      "expected_plan_hash": "5970c1e54ba7743fe228a75de352e4483c47c9a067790354433c2ea5bea5e0a3",
+      "expected_source_hash": "e7e1cce3edf097f6e5ebc3847525ebb2fdcb0f4b4a5e6f61bc13c1e8b049b56d",
+      "expected_error": null
+    },
+    {
+      "id": "reject-slash-separated-formats-groups",
+      "rulings": [
+        "9"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "FORMATS source_a (F8.2) / source_b (F4.0)."
+      },
+      "expected_source_hash": "dbee8dc9a3e89e45c634f1fb09a5c2b3412b0df4c0c0943f8e0c891297c38224",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-unary-minus",
+      "rulings": [
+        "11"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "COMPUTE target = -source_a."
+      },
+      "expected_source_hash": "ede9ed1798d41be733749a46f816e191e9beda2b0318a10b843bf1748089074f",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-function-call",
+      "rulings": [
+        "11"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "COMPUTE target = ABS(source_a)."
+      },
+      "expected_source_hash": "0f9a7379819507e9516ecfe53a96445783e8fb1c85a932e0b90ecce678ed840c",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-string-variable-compared-with-number",
+      "rulings": [
+        "20"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "IF (color = 1) target = 1."
+      },
+      "expected_source_hash": "7c7b840762e8a64894fe1acf38b0e335a37599f8412e8a7690113984923b5a81",
+      "expected_error": "expression_type_unsupported"
+    },
+    {
+      "id": "reject-number-compared-with-string-literal",
+      "rulings": [
+        "20"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "IF (source_a = '1') target = 1."
+      },
+      "expected_source_hash": "48ab85a14d29d59989249f011fbdc321a852d8b3672a57114ab739cb074f649b",
+      "expected_error": "expression_type_unsupported"
+    },
+    {
+      "id": "reject-multiplication-inside-if",
+      "rulings": [
+        "arithmetic-in-if"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "IF (source_a * 2 = 4) target = 1."
+      },
+      "expected_source_hash": "dc722c2b8bdd854710c7caf56c001bbddc4ed59bb356375fd0567c77b17b8057",
+      "expected_error": "expression_type_unsupported"
+    },
+    {
+      "id": "reject-addition-inside-if",
+      "rulings": [
+        "arithmetic-in-if"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "IF (source_a + 1 > 2) target = 1."
+      },
+      "expected_source_hash": "3705b6bba3af101a7a872a158fe9b14142366382316fa02971dd2247fa941e72",
+      "expected_error": "expression_type_unsupported"
+    },
+    {
+      "id": "nan-is-a-name-outside-operand-position",
+      "rulings": [
+        "7"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "NaN",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "VARIABLE LABELS NaN 'Not a number'."
+      },
+      "expected_plan_0_1": {
+        "contract": "openstatspec-transformation-plan-v0.1",
+        "input_alias": "parent",
+        "operations": [
+          {
+            "op": "set_variable_label",
+            "variable": "NaN",
+            "label": "Not a number"
+          }
+        ]
+      },
+      "expected_plan_contract": "openstatspec-transformation-plan-v0.1",
+      "expected_plan_hash": "a599b8c357c0b5002d2f98259031cc3082e6d2190d1f99a397252015a657f478",
+      "expected_source_hash": "f3d6977688e08c85ff659242815b90caed1f536f9bcc701d24025914d95ae44e",
+      "expected_error": null
+    },
+    {
+      "id": "reject-nan-variable-in-operand-position",
+      "rulings": [
+        "7"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "NaN",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "COMPUTE target = NaN."
+      },
+      "expected_source_hash": "73519477685fa98ea68625926a28d7dd4cde76587a755bb754bd8983ccd09ad2",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-to-as-into-target",
+      "rulings": [
+        "7"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE source_a (1 = 0) INTO to."
+      },
+      "expected_source_hash": "d4927c983cda4ad7ddc0b1360e6d4a2df8a0d46a5218ec170e78efea8538b804",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-two-ranges-joined",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE source_a (1 THRU 2, 3 THRU 4 = 0)."
+      },
+      "expected_source_hash": "e6e78fb7b044c214510f9faaab84b1e805ae33674f408acf9832270e921baf10",
+      "expected_error": "spss_syntax_error"
+    },
+    {
+      "id": "reject-reversed-numeric-range",
+      "rulings": [
+        "recode-diagnostics"
+      ],
+      "request": {
+        "contract": "openstatspec-spss-syntax-frontend-v0.2",
+        "input_alias": "parent",
+        "input_schema": {
+          "variables": [
+            {
+              "name": "source_a",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "source_b",
+              "storage_kind": "numeric"
+            },
+            {
+              "name": "color",
+              "storage_kind": "string"
+            },
+            {
+              "name": "target",
+              "storage_kind": "numeric"
+            }
+          ]
+        },
+        "source_text": "RECODE source_a (5 THRU 3 = 1)."
+      },
+      "expected_source_hash": "f40068184c4cc84a3599cfe0578d9a73351aaaff784b3d82cd1ad017f0b3fb20",
+      "expected_error": "invalid_numeric_range"
+    }
+  ]
+}

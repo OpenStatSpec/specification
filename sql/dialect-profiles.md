@@ -103,6 +103,11 @@ policy that cannot collide through folding.
 | Row/value boundary | InnoDB row-size and LOB limits; the adapter MUST publish and preflight its effective boundary. |
 | Atomicity | InnoDB DDL may cause implicit commits. Complete all preflight first and provide compensating cleanup for every created catalog/table object on failure. |
 
+On MySQL and MariaDB negative zero MAY be a declared refusal before mutation,
+like NaN and the infinities, because the server returns positive zero for a
+negative-zero parameter; see the
+[Conformance Supplement 0.6](../docs/conformance-supplement-0.6.md).
+
 The profile applies only when all OpenStatSpec catalog and data tables use an
 engine with the declared behavior. An adapter MUST reject a non-transactional
 or incompatible storage configuration rather than claiming atomic import.
@@ -238,12 +243,16 @@ The matrix requires:
 3. introspected `LONGTEXT NOT NULL`; empty and UTF-8 byte-exact round trips;
    rejected SQL NULL; successful encoded 65,535- and 65,536-byte probes;
    acceptance at `V - 1` and `V`, and rejection before mutation at `V + 1`;
-4. bit-exact round trips for signed zero, subnormal boundaries, the minimum
+4. bit-exact round trips for positive zero, subnormal boundaries, the minimum
    normal, maximum finite, and representative ordinary finite values; semantic
    SPSS system-missing round trip through SQL NULL; and an explicit policy for
    each of NaN, positive infinity, and negative infinity. This template selects
    rejection before mutation for all three exceptional classes, so they cannot
-   collide with the SQL-NULL system-missing representation;
+   collide with the SQL-NULL system-missing representation. Negative zero
+   either round trips bit-exactly or, because the server returns positive zero
+   for a negative-zero parameter, is a declared rejection before mutation
+   (`reject_before_mutation`), as the
+   [Conformance Supplement 0.6](../docs/conformance-supplement-0.6.md) permits;
 5. exactly one structural-row variant in a concrete declaration: numeric
    `R - 1`/`R` acceptance with `R + 1` rejection, or the structured
    version-specific not-applicable proof;
