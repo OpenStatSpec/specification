@@ -970,7 +970,9 @@ def _validate_sav_supplement(root: Path) -> tuple[int, set[str]]:
         for expectation in fixture["expects"]:
             key = SAV_SUPPLEMENT_CATALOG_KEYS.get(expectation)
             _require(key is None or key in catalog, f"{context}: {expectation} requires expected_catalog.{key}")
-        for entry in (*catalog.get("variables", []), *catalog.get("multiple_response_sets", [])):
+        entries = [*catalog.get("variables", []), *catalog.get("multiple_response_sets", [])]
+        _require(all(isinstance(entry, dict) for entry in entries), f"{context}: catalog entries must be objects")
+        for entry in entries:
             for column, allowed in CATALOG_VOCABULARIES.items():
                 _require(
                     column not in entry or entry[column] in allowed,
