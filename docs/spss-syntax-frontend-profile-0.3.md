@@ -1,5 +1,7 @@
 # OpenStatSpec SPSS-like Syntax Frontend Profile 0.3
 
+Implementation claims that pin OpenStatSpec `v0.6.0` or later also follow the normative [Conformance Supplement 0.6](conformance-supplement-0.6.md).
+
 ## Status and boundary
 
 Status: released in OpenStatSpec `v0.4.0`. The protected specification tag is

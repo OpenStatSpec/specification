@@ -1,5 +1,7 @@
 # In-Place Transformation Binding 0.1
 
+Implementation claims that pin OpenStatSpec `v0.6.0` or later also follow the normative [Conformance Supplement 0.6](conformance-supplement-0.6.md).
+
 ## Normative decision
 
 This binding applies an OpenStatSpec Transformation Plan 0.1 to one existing

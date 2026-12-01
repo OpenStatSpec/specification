@@ -1,5 +1,7 @@
 # OpenStatSpec SPSS-like Syntax Frontend Profile 0.1
 
+Implementation claims that pin OpenStatSpec `v0.6.0` or later also follow the normative [Conformance Supplement 0.6](conformance-supplement-0.6.md).
+
 ## Status and boundary
 
 This optional frontend profile maps a deliberately small SPSS-like command
